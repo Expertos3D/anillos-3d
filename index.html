@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generador de anillos 3D para joyería · EXPERTOS3D</title>
+<style>
+:root{--azul:#2563EB;--tinta:#0F172A;--gris:#64748B;--linea:#E2E8F0;--fondo:#F8FAFC}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinta);background:#fff}
+.an{display:grid;grid-template-columns:340px 1fr;min-height:100vh}
+.an-panel{border-right:1px solid var(--linea);padding:18px 18px 28px;overflow-y:auto;max-height:100vh;background:var(--fondo)}
+.an-panel h1{font-size:19px;margin:0 0 4px}
+.an-sub{color:var(--gris);font-size:13px;margin:0 0 16px}
+.an-sec{margin:0 0 18px}
+.an-sec>h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--gris);margin:0 0 8px}
+.an-seg{display:flex;flex-wrap:wrap;gap:6px}
+.an-seg+.an-seg{margin-top:8px}
+.an-seg button{border:1px solid var(--linea);background:#fff;border-radius:8px;padding:6px 9px;font:inherit;font-size:13px;cursor:pointer;color:var(--tinta)}
+.an-seg button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:#fff}
+.an-fila{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}
+.an-fila label{min-width:118px}
+.an-fila input[type=number]{width:84px;padding:5px 7px;border:1px solid var(--linea);border-radius:8px;font:inherit}
+.an-fila input[type=text]{flex:1;min-width:0;padding:5px 7px;border:1px solid var(--linea);border-radius:8px;font:inherit}
+.an-fila select{padding:5px 7px;border:1px solid var(--linea);border-radius:8px;font:inherit;background:#fff}
+.an-mini{font-size:12px;color:var(--gris);margin-top:4px}
+.an-num{font-size:14px;margin-top:8px}
+.an-num b{font-size:18px}
+.an-info{background:#fff;border:1px solid var(--linea);border-radius:10px;padding:10px 12px;font-size:14px}
+.an-info table{width:100%;border-collapse:collapse;margin-top:6px;font-size:13.5px}
+.an-info td{padding:3px 0;border-top:1px solid var(--linea)}
+.an-info td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.an-aviso{color:#B45309;font-size:13px;margin-top:6px}
+.an-btns{display:flex;gap:8px}
+.an-btns button{flex:1;border:0;border-radius:10px;padding:11px;font:inherit;font-weight:600;cursor:pointer;background:var(--azul);color:#fff}
+.an-btns button.sec{background:#fff;color:var(--azul);border:1px solid var(--azul)}
+.an-btns button:disabled{opacity:.5;cursor:default}
+.an-file{display:block;border:1.5px dashed #94A3B8;border-radius:10px;padding:14px;text-align:center;font-size:14px;cursor:pointer;background:#fff}
+.an-st{font-size:13px;color:var(--gris);min-height:1.4em;margin-top:8px}
+.an-st.err{color:#B91C1C}
+.an-vista{position:relative;background:linear-gradient(#F1F5F9,#fff)}
+.an-vista canvas{display:block;width:100%;height:100%}
+.an-titulo{position:absolute;left:18px;top:14px;pointer-events:none}
+.an-titulo b{display:block;font-size:20px}
+.an-titulo i{color:var(--gris)}
+.an-guia{margin-top:18px;border:1px solid #E2E8F0;border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.5}
+.an-guia summary{cursor:pointer;font-weight:600}
+.an-guia h3{font-size:13px;margin:12px 0 4px}
+.an-guia ul{margin:0;padding-left:18px}
+.an-guia li{margin:3px 0}
+.an-pie{font-size:12px;color:var(--gris);margin-top:18px}
+[hidden]{display:none!important}
+@media(max-width:820px){.an{grid-template-columns:1fr;grid-template-rows:auto 1fr}.an-vista{order:-1;position:sticky;top:0;z-index:2;height:44vh;border-bottom:1px solid var(--linea)}.an-panel{max-height:none;border-right:0}.an-titulo{top:8px}.an-titulo b{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="an">
+ <aside class="an-panel">
+  <h1>Generador de anillos 3D</h1>
+  <p class="an-sub">Alianzas, solitarios, sellos con iniciales, colgantes con nombre y medidores de talla listos para imprimir en resina calcinable, con el peso estimado en oro, plata y platino.</p>
+
+  <div class="an-sec"><h2>Pieza</h2>
+   <div class="an-seg" id="modo"><button data-m="alianza" aria-pressed="true">Alianza</button><button data-m="solitario">Solitario</button><button data-m="sello">Sello</button><button data-m="colgante">Colgante con nombre</button><button data-m="medidor">Medidor de tallas</button><button data-m="peso">Peso de tu STL</button></div>
+  </div>
+
+  <div class="an-sec" id="sectalla"><h2>Talla</h2>
+   <div class="an-fila"><label for="talla">Talla española</label><input type="number" id="talla" min="1" max="40" step="0.5" value="14"></div>
+   <div class="an-num" id="tallainfo"></div>
+   <p class="an-mini">Talla española = circunferencia interior en mm − 40 (ISO 8653). Si dudas entre dos, elige la mayor.</p>
+  </div>
+
+  <div class="an-sec" id="secalianza"><h2>Alianza</h2>
+   <div class="an-seg" id="perfil"><button data-p="plano" aria-pressed="true">Plana</button><button data-p="mcana">Media caña</button><button data-p="confort">Confort</button><button data-p="pconfort">Plana confort</button></div>
+   <p class="an-mini" id="perfilmini"></p>
+   <div class="an-fila"><label for="ancho">Ancho (mm)</label><input type="number" id="ancho" min="1.5" max="12" step="0.5" value="4"></div>
+   <div class="an-fila"><label for="grosor">Grosor (mm)</label><input type="number" id="grosor" min="0.6" max="4" step="0.1" value="1.6"></div>
+   <div class="an-fila"><label for="grabado">Grabado interior</label><input type="text" id="grabado" maxlength="30" placeholder="Ej.: Ana 14·06·2027"></div>
+   <p class="an-mini">Letras hundidas 0,3 mm en la cara interior, legibles desde dentro.</p>
+   <div class="an-fila"><label for="exterior">Inscripción exterior</label><input type="text" id="exterior" maxlength="30" placeholder="Ej.: Siempre"></div>
+   <div class="an-seg" id="extipo"><button data-x="grabado" aria-pressed="true">Grabada</button><button data-x="relieve">En relieve</button></div>
+   <p class="an-mini">Centrada en la cara exterior y legible desde fuera: grabada 0,3 mm o en relieve 0,3 mm. Queda mejor en los perfiles plano y plana confort.</p>
+  </div>
+
+  <div class="an-sec" id="secsol" hidden><h2>Solitario</h2>
+   <div class="an-seg" id="engaste"><button data-e="4" aria-pressed="true">4 garras</button><button data-e="6">6 garras</button><button data-e="bisel">Bisel</button></div>
+   <p class="an-mini" id="engmini"></p>
+   <div class="an-fila"><label for="piedra">Piedra Ø (mm)</label><input type="number" id="piedra" min="2" max="12" step="0.1" value="6.5"></div>
+   <div class="an-seg" id="piedras"><button data-d="4.1">≈ 0,25 ct</button><button data-d="5.2">≈ 0,5 ct</button><button data-d="6.5" aria-pressed="true">≈ 1 ct</button><button data-d="8.2">≈ 2 ct</button></div>
+   <p class="an-mini" id="ctmini"></p>
+   <div class="an-seg" id="altura"><button data-a="baja" aria-pressed="true">Cabeza baja</button><button data-a="alta">Cabeza alta</button></div>
+   <p class="an-mini" id="altmini"></p>
+   <div class="an-fila"><label for="cana">Ancho de la caña</label><input type="number" id="cana" min="1.6" max="4" step="0.1" value="2.2"></div>
+   <p class="an-mini">La piedra de la vista es solo una referencia: no se incluye en los archivos ni en el peso.</p>
+  </div>
+
+  <div class="an-sec" id="secsello" hidden><h2>Sello</h2>
+   <div class="an-seg" id="forma"><button data-f="oval" aria-pressed="true">Ovalado</button><button data-f="redondo">Redondo</button><button data-f="rect">Rectangular</button></div>
+   <div class="an-fila"><label for="cara">Cara (mm)</label><input type="number" id="cara" min="7" max="20" step="0.5" value="12"></div>
+   <div class="an-fila"><label for="iniciales">Iniciales</label><input type="text" id="iniciales" maxlength="3" value="AG"></div>
+   <div class="an-seg" id="letra"><button data-l="grabado" aria-pressed="true">Grabadas</button><button data-l="relieve">En relieve</button><button data-l="lacre">Para lacre (espejo)</button></div>
+   <p class="an-mini" id="letramini"></p>
+   <div class="an-fila"><label><input type="checkbox" id="vaciar" checked> Aligerar por dentro</label></div>
+   <p class="an-mini">Vacía la cabeza por debajo y deja 1 mm de pared: el sello pesa menos y funde mejor, sin que se note desde fuera.</p>
+  </div>
+
+  <div class="an-sec" id="seccol" hidden><h2>Colgante</h2>
+   <div class="an-seg" id="estilo"><button data-s="nombre" aria-pressed="true">Nombre</button><button data-s="placa">Chapa con nombre</button></div>
+   <p class="an-mini" id="estmini"></p>
+   <div class="an-fila"><label for="nombre">Nombre</label><input type="text" id="nombre" maxlength="12" value="Lucía"></div>
+   <div class="an-fila"><label for="altl">Alto de las mayúsculas (mm)</label><input type="number" id="altl" min="3" max="20" step="0.5" value="8"></div>
+   <div class="an-fila"><label for="gcol">Grosor (mm)</label><input type="number" id="gcol" min="0.6" max="3" step="0.1" value="1.2"></div>
+   <div id="placaopc" hidden>
+    <div class="an-seg" id="chapa"><button data-c="rect" aria-pressed="true">Rectangular</button><button data-c="oval">Ovalada</button></div>
+    <div class="an-seg" id="letrap"><button data-l="relieve" aria-pressed="true">Letras en relieve</button><button data-l="grabado">Letras grabadas</button></div>
+   </div>
+   <p class="an-mini">Usa una tipografía de palo seco en negrita. En el estilo «Nombre», los puntos y tildes que no tocan las letras se quitan para que no queden sueltos; en la chapa se conservan.</p>
+  </div>
+
+  <div class="an-sec" id="secmedidor" hidden><h2>Medidor</h2>
+   <div class="an-fila"><label for="desde">Desde la talla</label><input type="number" id="desde" min="1" max="35" step="1" value="8"></div>
+   <div class="an-fila"><label for="hasta">Hasta la talla</label><input type="number" id="hasta" min="1" max="35" step="1" value="22"></div>
+   <p class="an-mini">Anillos de 4 mm de ancho con el número en una pestaña. Imprímelos en resina o PLA para probar en el dedo: no son para fundir.</p>
+  </div>
+
+  <div class="an-sec" id="secpeso" hidden><h2>Tu modelo</h2>
+   <label class="an-file" for="fstl">Elegir un archivo STL (en milímetros)<input type="file" id="fstl" accept=".stl" hidden></label>
+   <p class="an-mini">El archivo se lee en tu navegador y no se envía a ningún servidor.</p>
+  </div>
+
+  <div class="an-sec" id="secbeb"><h2>Bebedero</h2>
+   <div class="an-seg" id="beb"><button data-b="0" aria-pressed="true">Sin bebedero</button><button data-b="1.5">Ø 1,5 mm</button><button data-b="2">Ø 2 mm</button></div>
+   <p class="an-mini">Añade un bebedero de 5 mm en la parte baja de la caña, lejos de las zonas vistas, para montar la pieza en el árbol de colada. No cuenta en el peso.</p>
+  </div>
+
+  <div class="an-sec" id="seccontr"><h2>Contracción del metal</h2>
+   <div class="an-seg" id="contr"><button data-c="0" aria-pressed="true">Sin compensar</button><button data-c="1">+1 %</button><button data-c="1.5">+1,5 %</button><button data-c="2">+2 %</button></div>
+   <p class="an-mini">Amplía el modelo para que, tras encoger al enfriarse, el metal quede en la talla. Entre un 1 y un 2 % en oro y plata: confírmalo con tu fundidor.</p>
+  </div>
+
+  <div class="an-sec"><h2>Peso estimado en metal</h2>
+   <div class="an-info" id="info"></div>
+   <div class="an-fila"><label for="metal">Precio de</label><select id="metal"></select></div>
+   <div class="an-fila"><label for="precio">€ por gramo</label><input type="number" id="precio" min="0" step="0.01" placeholder="0,00"></div>
+   <div class="an-num" id="coste"></div>
+  </div>
+
+  <div class="an-sec" id="secdesc"><h2>Descargar</h2>
+   <div class="an-btns"><button id="bstl">STL</button><button id="b3mf" class="sec">3MF</button></div>
+   <div class="an-st" id="st"></div>
+  </div>
+
+  <details class="an-guia" id="guia"><summary>Guía rápida para el joyero</summary>
+   <h3>Antes de empezar</h3>
+   <ul>
+    <li>Elige la talla española; debajo ves la talla ISO, el diámetro interior y la equivalencia aproximada en EE. UU. Si dudas entre dos tallas, elige la mayor.</li>
+    <li>Las alianzas de 6 mm o más aprietan más: muchos joyeros recomiendan media talla o una talla más. Imprime antes el medidor de tallas y pruébalo.</li>
+   </ul>
+   <h3>Alianza</h3>
+   <ul>
+    <li>Cuatro perfiles: plana, media caña, confort y plana confort.</li>
+    <li><b>Inscripción exterior:</b> centrada en la cara de fuera, grabada 0,3 mm o en relieve 0,3 mm, y se lee desde fuera. Queda más nítida en los perfiles plano y plana confort; en los abombados las letras siguen la curva.</li>
+    <li>El grabado interior tiene 0,3 mm de profundidad y se lee desde dentro. Si bajo las letras queda menos metal del mínimo para fundir, el generador te avisa y te dice qué grosor poner.</li>
+   </ul>
+   <h3>Solitario</h3>
+   <ul>
+    <li>Engaste de 4 garras, 6 garras o bisel, para piedra redonda de 2 a 12 mm. Los quilates son una referencia: mide tu piedra con un calibre.</li>
+    <li><b>Cabeza baja:</b> la piedra queda cerca del dedo, más protegida, y se engancha menos.</li>
+    <li><b>Cabeza alta:</b> entra más luz bajo la piedra y cabe una alianza recta debajo; lleva dos galerías para dar rigidez a las garras.</li>
+    <li>Las puntas de las garras están inclinadas hacia el centro para cerrarlas sobre la corona de la piedra. El asiento está tallado con la forma de la piedra.</li>
+    <li>La piedra de la vista es solo una referencia: no va en los archivos ni en el peso.</li>
+   </ul>
+   <h3>Sello</h3>
+   <ul>
+    <li>Cara ovalada, redonda o rectangular; iniciales grabadas, en relieve o en espejo para lacre.</li>
+    <li><b>Aligerar por dentro</b> (activado por defecto): vacía la cabeza por debajo con 1 mm de pared y deja al menos 1,2 mm de metal bajo la cara. Pesa menos y funde mejor; desde fuera no se nota.</li>
+   </ul>
+   <h3>Colgante con nombre</h3>
+   <ul>
+    <li><b>Nombre:</b> las letras se unen con una barra fina bajo la línea base y llevan una argolla a cada lado para pasar la cadena.</li>
+    <li><b>Chapa con nombre:</b> chapa rectangular u ovalada con el nombre en relieve o grabado y una argolla arriba.</li>
+    <li>El alto que indicas es el de las mayúsculas. Por debajo de unos 4 mm los trazos quedan más finos que el mínimo para fundir y el generador te avisa.</li>
+    <li>En el estilo «Nombre», los puntos y tildes que no tocan las letras se quitan para que no queden sueltos al fundir. En la chapa se conservan, porque van sobre ella.</li>
+   </ul>
+   <h3>Preparar la colada</h3>
+   <ul>
+    <li><b>Bebedero:</b> añade un bebedero de 1,5 o 2 mm y 5 mm de largo en la parte baja de la caña (en el colgante, en el borde inferior), donde la marca no se ve. No cuenta en el peso.</li>
+    <li><b>Contracción:</b> agranda la pieza un 1–2 % según la contracción de tu aleación; pregunta el valor a tu fundidor. El peso se calcula sobre la pieza ya contraída.</li>
+    <li>Imprime en resina calcinable y sigue las indicaciones de tu resina para el quemado.</li>
+   </ul>
+   <h3>Peso y coste</h3>
+   <ul>
+    <li>Cada pieza muestra el peso en oro de 18 y 14 k, plata 925 y platino 950. Con tu precio por gramo calcula el coste del metal, sin hechura ni merma.</li>
+    <li>En «Peso de tu STL» puedes cargar tu propio modelo; se lee en el navegador y no se sube a ningún sitio.</li>
+   </ul>
+  </details>
+
+  <p class="an-pie">Pesos orientativos: volumen del modelo × densidad media de cada aleación (oro 18 k amarillo 15,4; oro 14 k amarillo 13,1; plata 925 10,4; platino 950 20,1 g/cm³). No incluyen bebederos ni la merma del pulido, y cada aleación varía. Grosores mínimos para fundir de partida: 0,8 mm en paredes y 0,3 mm en letras (guías de fundidores como Stuller y Cooksongold). Tallas según ISO 8653.</p>
+ </aside>
+ <main class="an-vista" id="vista">
+  <div class="an-titulo"><b id="tnom"></b><i id="tdet"></i></div>
+ </main>
+</div>
+
+<script src="archivos.js"></script>
+<script type="module">
+const CDN="https://cdn.jsdelivr.net/npm/",V3="three@0.187.0",VM="manifold-3d@4.0.0";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const st=(t,e)=>{const x=$("#st");x.textContent=t||"";x.className="an-st"+(e?" err":"");};
+const nf=(x,d=0)=>(+x).toLocaleString("es-ES",{maximumFractionDigits:d,minimumFractionDigits:d});
+const METALES=[["Oro 18 k amarillo",15.4],["Oro 14 k amarillo",13.1],["Plata 925",10.4],["Platino 950",20.1]];
+const COL={metal:"#D9B24C",plata:"#C9CED6",num:"#1E293B"};
+const MIN_PARED=.8,PROF_TXT=.3;
+const S={exterior:"",extipo:"grabado",estilo:"nombre",nombre:"Lucía",altl:8,gcol:1.2,chapa:"rect",letrap:"relieve",altura:"baja",vaciar:true,beb:0,engaste:"4",piedra:6.5,cana:2.2,modo:"alianza",talla:14,perfil:"plano",ancho:4,grosor:1.6,grabado:"",forma:"oval",cara:12,ini:"AG",letra:"grabado",desde:8,hasta:22,contr:0,metal:0,precio:null};
+
+// ================= librerías =================
+const [T,oc,mm,BU]=await Promise.all([import(CDN+V3+"/+esm"),import(CDN+V3+"/examples/jsm/controls/OrbitControls.js/+esm"),import(CDN+VM+"/manifold.js"),import(CDN+V3+"/examples/jsm/utils/BufferGeometryUtils.js/+esm")]);
+const W=await mm.default({locateFile:()=>CDN+VM+"/manifold.wasm"}); W.setup(); const MF=W.Manifold,CS=W.CrossSection;
+let vivos=[]; const reg=x=>{if(Array.isArray(x))x.forEach(reg);else if(x&&x.delete)vivos.push(x);return x;};
+const envolver=(o,ns)=>ns.forEach(n=>{const f=o[n];if(typeof f==="function")o[n]=function(...a){return reg(f.apply(this,a));};});
+{const c=MF.cube([1,1,1]),q=new CS([[[0,0],[1,0],[0,1]]],"Positive");
+ envolver(Object.getPrototypeOf(c),["translate","rotate","scale","mirror","add","subtract","intersect","warp","refineToLength","transform"]);
+ envolver(Object.getPrototypeOf(q),["translate","extrude","revolve","add","subtract","intersect","mirror","scale","rotate","offset"]); c.delete(); q.delete();}
+envolver(MF,["cube","sphere","cylinder","union","hull"]); envolver(CS,["union","circle","square"]);
+const limpiar=()=>{for(const x of vivos){try{x.delete();}catch(e){}}vivos=[];};
+const unir=L=>{L=L.filter(m=>m&&!m.isEmpty());return L.length?(L.length>1?MF.union(L):L[0]):null;};
+const poly=p=>{let a=0;for(let i=0,j=p.length-1;i<p.length;j=i++)a+=(p[j][0]-p[i][0])*(p[j][1]+p[i][1]);return reg(new CS([a<0?p.slice().reverse():p],"Positive"));};
+
+// ================= texto =================
+let fuente=null;
+async function cargarFuente(){ if(fuente) return fuente;
+  const [{default:ot},buf]=await Promise.all([import(CDN+"opentype.js@1.3.4/dist/opentype.module.js"),
+    fetch(CDN+"@fontsource/inter@5.2.8/files/inter-latin-700-normal.woff").then(r=>r.arrayBuffer())]);
+  return fuente=ot.parse(buf); }
+async function texto(txt,size,centrar=true){ // CrossSection centrada en el origen (o con la línea base en y = 0)
+  await cargarFuente();const p=fuente.getPath(txt,0,0,size),polys=[];let cur=null,x0=0,y0=0;const ad=(x,y)=>cur.push([x,-y]);
+  for(const c of p.commands){
+    if(c.type==="M"){cur=[];polys.push(cur);ad(c.x,c.y);x0=c.x;y0=c.y;}
+    else if(c.type==="L"){ad(c.x,c.y);x0=c.x;y0=c.y;}
+    else if(c.type==="Q"){for(let i=1;i<=6;i++){const t=i/6,u=1-t;ad(u*u*x0+2*u*t*c.x1+t*t*c.x,u*u*y0+2*u*t*c.y1+t*t*c.y);}x0=c.x;y0=c.y;}
+    else if(c.type==="C"){for(let i=1;i<=8;i++){const t=i/8,u=1-t;ad(u*u*u*x0+3*u*u*t*c.x1+3*u*t*t*c.x2+t*t*t*c.x,u*u*u*y0+3*u*u*t*c.y1+3*u*t*t*c.y2+t*t*t*c.y);}x0=c.x;y0=c.y;}}
+  const ok=polys.filter(q=>q.length>2);if(!ok.length)return null;
+  const area=q=>{let s=0;for(let i=0,j=q.length-1;i<q.length;j=i++)s+=(q[j][0]-q[i][0])*(q[j][1]+q[i][1]);return s/2;};
+  if(ok.reduce((s,q)=>s+area(q),0)<0) ok.forEach(q=>q.reverse());
+  const c=reg(new CS(ok,"Positive"));if(c.isEmpty())return null;const b=c.bounds();if(!centrar)return c;
+  return c.translate([-(b.min[0]+b.max[0])/2,-(b.min[1]+b.max[1])/2]);}
+
+// ================= geometría =================
+const SEG=160;
+const rTalla=t=>(t+40)/Math.PI/2; // radio interior en mm
+// perfil de la alianza en el plano (r, z): r hacia fuera, z a lo ancho. Devuelve polígono.
+function perfil(ri,w,t,tipo){
+  const n=40,P=[],h=w/2,u=z=>(2*z/w);
+  let fin=z=>ri,fout=z=>ri+t;
+  if(tipo==="mcana"){const e=Math.max(.35*t,Math.min(t,MIN_PARED*.6));fout=z=>ri+e+(t-e)*Math.sqrt(Math.max(0,1-u(z)**2));}
+  if(tipo==="confort"){const c=.28*t,c2=.22*t;fin=z=>ri+c*u(z)**2;fout=z=>ri+t-c2*u(z)**2;}
+  if(tipo==="pconfort"){const c=.28*t;fin=z=>ri+c*u(z)**2;}
+  for(let i=0;i<=n;i++){const z=-h+w*i/n;P.push([fout(z),z]);}
+  for(let i=n;i>=0;i--){const z=-h+w*i/n;P.push([fin(z),z]);}
+  return P;}
+function redondear(P,r){ // matar aristas vivas con un offset negativo y positivo
+  return poly(P).offset(-r,"Round").offset(r,"Round");}
+function anillo(ri,w,t,tipo){const cs=redondear(perfil(ri,w,t,tipo),Math.min(.25,t/4,w/6));return cs.revolve(SEG);} // eje Z, centrado en z=0
+
+async function inscripcionExterior(ring,ro,w,txt,relieve){
+  const alto=Math.min(w*.5,3.2);const c=await texto(txt,alto);if(!c)return {m:ring,aviso:""};
+  const b=c.bounds(),largo=b.max[0]-b.min[0],max=2*Math.PI*ro*.85;let aviso="",cs=c;
+  if(largo>max){cs=c.scale([max/largo,1]);aviso="La inscripción exterior no cabía y se ha estrechado.";}
+  // profundidad radial: grabada de -PROF_TXT a +0,2; en relieve de -0,6 (anclada en el metal) a +0,3
+  let m=relieve?cs.extrude(.9).translate([0,0,-.6]):cs.extrude(PROF_TXT+.2).translate([0,0,-PROF_TXT]);
+  if(m.refineToLength)m=m.refineToLength(.4);
+  // x → ángulo (leído desde fuera, de izquierda a derecha), y → altura z, z → radio
+  m=m.warp(v=>{const a=Math.PI/2+v[0]/ro,r=ro+v[2],z=v[1];v[0]=r*Math.cos(a);v[1]=r*Math.sin(a);v[2]=z;});
+  return {m:relieve?MF.union([ring,m.subtract(MF.cylinder(40,ro-.5,ro-.5,SEG,true))]):ring.subtract(m),aviso};}
+async function grabadoInterior(ring,ri,w,txt){
+  const alto=Math.min(w*.55,3.2);const c=await texto(txt,alto);if(!c)return {m:ring,aviso:""};
+  const b=c.bounds(),largo=b.max[0]-b.min[0],max=2*Math.PI*ri*.8;let aviso="";
+  let cs=c;if(largo>max){cs=c.scale([max/largo,1]);aviso="El grabado no cabía y se ha estrechado.";}
+  cs=cs.mirror([1,0]); // en espejo antes de curvar: así se lee desde dentro del anillo
+  // extruido en z (profundidad radial): de -0.2 (dentro del hueco) a PROF_TXT (dentro del metal)
+  let m=cs.extrude(PROF_TXT+.2).translate([0,0,-.2]);
+  if(m.refineToLength)m=m.refineToLength(.4);
+  // x → ángulo (leído desde dentro, de izquierda a derecha), y → altura z del anillo, z → radio
+  m=m.warp(v=>{const a=Math.PI/2+v[0]/ri,r=ri+v[2],z=v[1];v[0]=r*Math.cos(a);v[1]=r*Math.sin(a);v[2]=z;});
+  return {m:ring.subtract(m),aviso};}
+
+async function sello(ri){
+  // ejes: Z = eje del dedo, Y = hacia la cara del sello, X = de lado a lado
+  const cara=S.cara,t=Math.max(1.6,MIN_PARED);
+  const fL=cara,fW=S.forma==="redondo"?cara:S.forma==="rect"?cara*.8:cara*.82; // largo (a lo largo del dedo) y ancho de la cara
+  const wTop=Math.min(fL*.8,fL-1.5),wBot=2.6,R=ri+t+1.6,ytop=ri+t+1.4,ybot=ri*.35;
+  // caña: aro recortado con una silueta lateral que se estrecha hacia abajo
+  const aro=anillo(ri,wTop,t+.6,"pconfort");
+  const sil=[],n=40,hw=y=>{const k=Math.min(1,Math.max(0,(y+R)/(2*R)))**2.2;return wBot/2+(wTop-wBot)/2*k;};
+  for(let i=0;i<=n;i++){const y=-R+2*R*i/n;sil.push([y,hw(y)]);}
+  for(let i=n;i>=0;i--){const y=-R+2*R*i/n;sil.push([y,-hw(y)]);}
+  // polígono (y, z) extruido en x: permutación cíclica (a,b,c)→(c,a,b) = (x,y,z)
+  const silueta=poly(sil).extrude(4*R).translate([0,0,-2*R]).warp(v=>{const a=v[0],b=v[1],c=v[2];v[0]=c;v[1]=a;v[2]=b;});
+  const cana=aro.intersect(silueta);
+  const face=S.forma==="redondo"?CS.circle(cara/2,72):S.forma==="rect"?redondear([[-fW/2,-fL/2],[fW/2,-fL/2],[fW/2,fL/2],[-fW/2,fL/2]],1.2):CS.circle(1,72).scale([fW/2,fL/2]);
+  // extrusión en z → eje y: rotate X -90 → (x,y,z)→(x,z,-y)
+  // cabeza troncocónica: envolvente de la cara arriba y una sección menor abajo, para que nazca de la caña
+  const arriba=face.extrude(1).rotate([-90,0,0]).translate([0,ytop-1,0]);
+  const abajo=face.scale([.55,Math.min(1,(wTop-.4)/fL)]).extrude(.5).rotate([-90,0,0]).translate([0,ybot,0]);
+  let cab=MF.hull([arriba,abajo]);
+  cab=cab.subtract(MF.cylinder(4*R,ri,ri,SEG,true));
+  let m=MF.union([cana,cab]);
+  if(S.vaciar){ // vaciado: la misma envolvente reducida 1 mm, abierta hacia el dedo; queda 1,2 mm bajo la cara
+    const pw=1,fi=S.forma==="redondo"?CS.circle(cara/2-pw,72):S.forma==="rect"?redondear([[-fW/2+pw,-fL/2+pw],[fW/2-pw,-fL/2+pw],[fW/2-pw,fL/2-pw],[-fW/2+pw,fL/2-pw]],.8):CS.circle(1,72).scale([fW/2-pw,fL/2-pw]);
+    const yc=ytop-1.2-(S.letra==="relieve"?0:.6);
+    const v=MF.hull([fi.extrude(.2).rotate([-90,0,0]).translate([0,yc-.2,0]),fi.scale([.5,Math.min(1,(wTop-2*pw)/(fL-2*pw))]).extrude(.2).rotate([-90,0,0]).translate([0,ri-.5,0])]);
+    m=m.subtract(v);}
+  const ini=(S.ini||"").trim().toUpperCase();
+  if(ini){let c=await texto(ini,fL*.5);if(c){const b=c.bounds(),lw=b.max[0]-b.min[0],lh=b.max[1]-b.min[1],k=Math.min(1.6,fW*.7/lw,fL*.55/lh);c=c.scale([k,k]);
+    if(S.letra==="lacre")c=c.mirror([1,0]);
+    const prof=S.letra==="relieve"?.5:.6;
+    const L=c.extrude(prof+.3).rotate([-90,0,0]); // (x,ty,h)→(x,h,-ty): se lee desde arriba con el dedo en vertical
+    if(S.letra==="relieve")m=MF.union([m,L.translate([0,ytop-.3,0])]);
+    else m=m.subtract(L.translate([0,ytop-prof,0]));}}
+  return {m,aviso:""};}
+// ================= solitario =================
+// talla brillante redonda orientativa (proporciones medias): corona 16 %, filetín 3 %, pabellón 43 % del diámetro
+const ctAprox=d=>.0061*d*d*(.62*d);
+function piedra(d,seg){const r=d/2,cr=.16*d,g=.03*d,pv=.43*d;
+  const P=[[0,-pv],[r,0],[r,g],[.28*d,g+cr],[0,g+cr]];
+  return poly(P).revolve(seg).rotate([-90,0,0]);} // eje Y; filetín (parte baja) en y = 0
+async function solitario(ri){
+  const d=S.piedra,r=d/2,t=1.7,w=S.cana,ro=ri+t,pv=.43*d,cr=.16*d,g=.03*d;
+  const yG=ro+(S.altura==="alta"?2.2:.35)+pv; // filetín: la culata queda por encima de la caña (cabeza baja 0,35 mm, alta 2,2 mm)
+  let cana=anillo(ri,w,t,"confort");
+  const gem=piedra(d,48).translate([0,yG,0]);
+  const hueco=MF.cylinder(6*ro,ri,ri,SEG,true);
+  let cab,avisos=[];
+  if(S.engaste==="bisel"){
+    const pared=Math.max(.6,MIN_PARED*.75),R=r+pared,ytop=yG+g+cr*.45,ybase=ro-.4;
+    const disco=(rad,y,h)=>CS.circle(rad,72).extrude(h).rotate([-90,0,0]).translate([0,y,0]);
+    cab=MF.hull([disco(R,ytop-.3,.3),disco(R,yG-.2,.2),disco(Math.min(R*.62,w/2+1.2),ybase,.3)]);
+    // asiento: hueco a la medida de la piedra, paso de luz por debajo y labio que la sujeta
+    cab=cab.subtract(piedra(d*1.01,48).translate([0,yG,0])).subtract(disco(r+.02,yG+g,cr*2)).subtract(MF.hull([disco(r-.4,yG-.2,.2),disco(Math.max(.4,Math.min(R*.62,w/2+1.2)-pared),ybase+.4,.1)]));
+  }else{
+    const n=+S.engaste,p=Math.min(1.2,Math.max(.6,.1*d)),rp=r+p*.18,ytop=yG+g+cr*.55,ybase=ro-.3,rb=Math.min(rp*.55,w/2+.9);
+    const bola=(x,y,z,rr)=>MF.sphere(rr,24).translate([x,y,z]);
+    const garras=[];
+    for(let i=0;i<n;i++){const a=(i+.5)/n*2*Math.PI+(n===4?Math.PI/4-Math.PI/4:0),c=Math.cos(a),s=Math.sin(a);
+      // la punta se inclina hacia el centro para montar sobre la corona; la base se abre hacia la caña
+      const rt=rp-p*.35;garras.push(MF.hull([bola(rt*c,ytop,rt*s,p*.55),bola(rp*c,yG-.3,rp*s,p/2),bola(rb*c,ybase,rb*s,p*.55)]));}
+    // galería: aro bajo el filetín que une las garras
+    const rg=rp*.82,yg=yG-pv*.45,aro=poly([[rg-p*.35,-p*.35],[rg+p*.35,-p*.35],[rg+p*.35,p*.35],[rg-p*.35,p*.35]]).revolve(64).rotate([-90,0,0]).translate([0,yg,0]);
+    const aros=[aro];if(S.altura==="alta"){const yg2=(yg+ybase)/2+.4,rg2=(rg+rb)/2;aros.push(poly([[rg2-p*.3,-p*.3],[rg2+p*.3,-p*.3],[rg2+p*.3,p*.3],[rg2-p*.3,p*.3]]).revolve(64).rotate([-90,0,0]).translate([0,yg2,0]));}
+    cab=MF.union([...garras,...aros]).subtract(piedra(d*1.005,48).translate([0,yG,0]));
+    if(p<.45)avisos.push("Garras demasiado finas para fundir.");}
+  const m=MF.union([cana,cab.subtract(hueco)]);
+  if(d<2.5)avisos.push("Piedra muy pequeña para un solitario: las garras quedan en el mínimo.");
+  return {m,gem,avisos};}
+
+// ================= colgante =================
+// argolla para la cadena: Ø interior 1,8 mm, pared 0,8 mm
+const argolla=(x,y,t)=>CS.circle(1.7,48).subtract(CS.circle(.9,48)).translate([x,y]).extrude(t);
+const soloMayor=m=>{const ps=m.decompose();if(ps.length<2)return {m,quitadas:0};ps.sort((a,b)=>b.volume()-a.volume());return {m:ps[0],quitadas:ps.length-1};};
+async function colgante(){
+  const t=S.gcol,cap=S.altl,em=cap/.727,txt=(S.nombre||"").trim()||"Nombre",avisos=[];
+  if(.2*cap<MIN_PARED)avisos.push(`Con ${nf(cap,1)} mm de alto, los trazos de las letras quedan por debajo de ${nf(MIN_PARED,1)} mm: súbelo a ${nf(MIN_PARED/.2,1)} mm o más.`);
+  if(t<MIN_PARED)avisos.push(`Grosor por debajo de ${nf(MIN_PARED,1)} mm: puede no llenarse bien al fundir o doblarse.`);
+  let m,quitadas=0,anc={x:0,y:0};
+  if(S.estilo==="nombre"){
+    const cs=await texto(txt,em,false);if(!cs)throw new Error("Escribe un nombre");
+    const b=cs.bounds(),x0=b.min[0],x1=b.max[0],yb=Math.max(1.1,cap*.14);
+    // barra bajo la línea base que une las letras y lleva una argolla a cada lado
+    const barra=CS.square([x1-x0+1.2,yb]).translate([x0-.6,-yb*.55]);
+    const ya=-yb*.55+yb/2;anc={x:(x0+x1)/2,y:-yb*.55};
+    m=MF.union([cs.add(barra).extrude(t),argolla(x0-2.1,ya,t),argolla(x1+2.1,ya,t)]);
+    const r=soloMayor(m);m=r.m;quitadas=r.quitadas;
+  }else{
+    const cs=await texto(txt,em);if(!cs)throw new Error("Escribe un nombre");
+    const b=cs.bounds(),w=b.max[0]-b.min[0]+cap*.9,h=b.max[1]-b.min[1]+cap*.8;
+    const forma=S.chapa==="oval"?CS.circle(1,96).scale([w/2*1.12,h/2*1.25]):redondear([[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]],Math.min(2,h/4));
+    const fb=forma.bounds();anc={x:0,y:fb.min[1]};m=MF.union([forma.extrude(t),argolla(0,fb.max[1]+1.1,t)]);
+    if(S.letrap==="relieve")m=MF.union([m,cs.extrude(.5).translate([0,0,t-.01])]);
+    else{if(t-.4<MIN_PARED-1e-6)avisos.push(`Con las letras grabadas quedan ${nf(t-.4,1)} mm de metal: sube el grosor a ${nf(MIN_PARED+.4,1)} mm o más.`);
+      m=m.subtract(cs.extrude(1).translate([0,0,t-.4]));}
+    const r=soloMayor(m);m=r.m;quitadas=r.quitadas;}
+  if(quitadas)avisos.push(`Se ${quitadas>1?"han quitado "+quitadas+" partes sueltas":"ha quitado una parte suelta"} (puntos o tildes que no tocan el resto), para que no se pierdan al fundir. Si quieres conservarlas, usa la chapa con nombre.`);
+  return {m,avisos,anc,t};}
+
+async function medidor(){
+  const P=[];let a=Math.round(Math.min(S.desde,S.hasta)),z=Math.round(Math.max(S.desde,S.hasta));if(z-a>24)z=a+24;
+  const cols=5,paso=36;let i=0;
+  for(let t=a;t<=z;t++,i++){const ri=rTalla(t),w=4,g=1.3;let r=anillo(ri,w,g,"plano");
+    const tab=redondear([[-4,ri+g-.4],[4,ri+g-.4],[4,ri+g+6.5],[-4,ri+g+6.5]],1.2).extrude(w).translate([0,0,-w/2]);
+    r=MF.union([r,tab]);const c=await texto(String(t),4.2);
+    if(c){const L=c.translate([0,ri+g+3.2]).extrude(.6).translate([0,0,w/2-.01]);r=MF.union([r,L]);}
+    const x=(i%cols)*paso,y=-Math.floor(i/cols)*paso;P.push({m:r.translate([x,y,w/2]),name:"Talla "+t,color:COL.plata});}
+  const b=caja3(P);return P.map(o=>({...o,m:o.m.translate([-(b.mn[0]+b.mx[0])/2,-(b.mn[1]+b.mx[1])/2,0])}));}
+
+// ================= STL propio =================
+let propio=null;
+function leerSTL(buf){const dv=new DataView(buf),n=buf.byteLength>=84?dv.getUint32(80,true):0;let v=[];
+  if(buf.byteLength===84+50*n&&n>0){for(let i=0;i<n;i++)for(let k=0;k<3;k++){const o=84+50*i+12+12*k;v.push(dv.getFloat32(o,true),dv.getFloat32(o+4,true),dv.getFloat32(o+8,true));}}
+  else{const s=new TextDecoder().decode(buf),re=/vertex\s+(\S+)\s+(\S+)\s+(\S+)/g;let m;while((m=re.exec(s)))v.push(+m[1],+m[2],+m[3]);}
+  if(!v.length||v.length%9)throw Error("No parece un STL válido.");return new Float32Array(v);}
+function volSTL(v){let s=0;for(let i=0;i<v.length;i+=9){const[a,b,c,d,e,f,g,h,k]=v.subarray(i,i+9);s+=a*(e*k-f*h)-b*(d*k-f*g)+c*(d*h-e*g);}return Math.abs(s/6);}
+
+// ================= escena =================
+const vista=$("#vista"),ren=new T.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));vista.appendChild(ren.domElement);
+const escena=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.5,5000);cam.up.set(0,0,1);
+const orb=new oc.OrbitControls(cam,ren.domElement);orb.enableDamping=true;
+escena.add(new T.HemisphereLight(0xffffff,0x8899aa,1.6));const luz=new T.DirectionalLight(0xffffff,2.2);luz.position.set(200,-300,400);escena.add(luz);
+const l2=new T.DirectionalLight(0xffffff,.9);l2.position.set(-300,200,150);escena.add(l2);
+const grupo=new T.Group();escena.add(grupo);
+const mats=new Map(),mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:new T.Color(c),roughness:.32,metalness:.35}));return mats.get(c);};
+const matPiedra=new T.MeshPhysicalMaterial({color:0xE8F1FF,roughness:.05,metalness:0,transmission:.6,transparent:true,opacity:.75,ior:2.4,thickness:2});
+function tam(){const r=vista.getBoundingClientRect();ren.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();}
+new ResizeObserver(tam).observe(vista);tam();(function bucle(){orb.update();ren.render(escena,cam);requestAnimationFrame(bucle);})();
+function encuadrar(){const b=new T.Box3().setFromObject(grupo),s=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3()),r=Math.max(s.x,s.y,s.z,20);
+  orb.target.copy(c);
+  if(["alianza","solitario","sello"].includes(S.modo)){cam.up.set(0,1,0);cam.position.set(c.x+r*1.1,c.y+r*1.1,c.z+r*1.7);} // la cabeza hacia arriba, como en el dedo
+  else{cam.up.set(0,0,1);cam.position.set(c.x+r*.55,c.y-r*1.35,c.z+r*1.05);}
+  cam.lookAt(orb.target);orb.update();}
+const caja3=P=>{let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(const {m} of P){const b=m.boundingBox();for(let i=0;i<3;i++){mn[i]=Math.min(mn[i],b.min[i]);mx[i]=Math.max(mx[i],b.max[i]);}}return {mn,mx};};
+
+// ================= cálculo =================
+let piezas=[],volMetal=0;
+async function calcular(){
+  const ri=rTalla(S.talla);let P=[],tit="",det="",avisos=[],extra=null;
+  if(S.modo==="alianza"){
+    let m=anillo(ri,S.ancho,S.grosor,S.perfil);
+    if(S.grabado.trim()){const r=await grabadoInterior(m,ri,S.ancho,S.grabado.trim());m=r.m;if(r.aviso)avisos.push(r.aviso);}
+    if(S.exterior.trim()){const r=await inscripcionExterior(m,ri+S.grosor,S.ancho,S.exterior.trim(),S.extipo==="relieve");m=r.m;if(r.aviso)avisos.push(r.aviso);
+      if(S.perfil==="mcana"||S.perfil==="confort")avisos.push("En un perfil abombado las letras exteriores siguen la curva y pierden nitidez en los bordes: para una inscripción exterior es mejor el perfil plano o plana confort.");
+      if(S.extipo==="grabado"&&S.grabado.trim()&&S.grosor-2*PROF_TXT<MIN_PARED-1e-6)avisos.push(`Con grabado dentro y fuera pueden quedar ${nf(S.grosor-2*PROF_TXT,1)} mm de metal donde se cruzan las letras: sube el grosor a ${nf(MIN_PARED+2*PROF_TXT,1)} mm o más.`);
+      else if(S.extipo==="grabado"&&S.grosor-PROF_TXT<MIN_PARED-1e-6)avisos.push(`Con la inscripción grabada quedan ${nf(S.grosor-PROF_TXT,1)} mm de metal bajo las letras: sube el grosor a ${nf(MIN_PARED+PROF_TXT,1)} mm o más.`);}
+    P=[{m,name:"Alianza",color:COL.metal}];
+    tit="Alianza "+{plano:"plana",mcana:"media caña",confort:"confort",pconfort:"plana confort"}[S.perfil];
+    det=`talla ${nf(S.talla,S.talla%1?1:0)} · ${nf(S.ancho,1)} × ${nf(S.grosor,1)} mm`;
+    if(S.grosor<MIN_PARED)avisos.push(`Grosor por debajo de ${nf(MIN_PARED,1)} mm: puede no llenarse bien al fundir o deformarse.`);
+    if(S.grabado.trim()&&S.grosor-PROF_TXT<MIN_PARED)avisos.push(`Con el grabado quedan ${nf(S.grosor-PROF_TXT,1)} mm de metal bajo las letras: sube el grosor a ${nf(MIN_PARED+PROF_TXT,1)} mm o más.`);
+    if(S.ancho>=6)avisos.push("Las alianzas de 6 mm o más aprietan más: muchos joyeros recomiendan media talla o una talla más. Pruébala antes con el medidor.");
+    if(S.perfil==="mcana"&&S.grosor<1.4)avisos.push("En media caña el borde queda más fino que el centro: con menos de 1,4 mm de grosor, el borde puede ser demasiado fino.");
+  }else if(S.modo==="solitario"){
+    const r=await solitario(ri);P=[{m:r.m,name:"Solitario",color:COL.metal}];avisos.push(...r.avisos);extra=r.gem;
+    tit="Solitario "+(S.engaste==="bisel"?"con bisel":S.engaste+" garras");det=`talla ${nf(S.talla,S.talla%1?1:0)} · piedra Ø ${nf(S.piedra,1)} mm (≈ ${nf(ctAprox(S.piedra),2)} ct)`;
+  }else if(S.modo==="sello"){
+    const r=await sello(ri);P=[{m:r.m,name:"Sello",color:COL.metal}];if(r.aviso)avisos.push(r.aviso);
+    tit="Sello "+{oval:"ovalado",redondo:"redondo",rect:"rectangular"}[S.forma];det=`talla ${nf(S.talla,S.talla%1?1:0)} · cara ${nf(S.cara,1)} mm`+(S.ini?` · ${S.ini.toUpperCase()}`:"");
+  }else if(S.modo==="colgante"){
+    const r=await colgante();P=[{m:r.m,name:"Colgante",color:COL.metal,anc:r.anc,t:r.t}];avisos.push(...r.avisos);
+    tit=S.estilo==="nombre"?"Colgante con nombre":"Chapa con nombre "+(S.chapa==="oval"?"ovalada":"rectangular");det=`«${(S.nombre||"").trim()}» · mayúsculas ${nf(S.altl,1)} mm · ${nf(S.gcol,1)} mm de grosor`;
+  }else if(S.modo==="medidor"){
+    P=await medidor();tit="Medidor de tallas";det=`tallas ${Math.min(S.desde,S.hasta)} a ${Math.min(Math.max(S.desde,S.hasta),Math.min(S.desde,S.hasta)+24)} · ${P.length} anillos`;
+  }else{
+    if(!propio)return {P:[],tit:"Peso de tu STL",det:"Elige un archivo",avisos,vol:0,crudo:true};
+    return {P:[],tit:propio.nombre,det:"tu modelo",avisos,vol:propio.vol,crudo:true};}
+  if(S.beb>0&&S.modo==="colgante"&&P.length){
+    // en el borde inferior (barra o chapa), centrado en el grosor; no más grueso que la pieza para que siga apoyada en la cama
+    const {anc,t}=P[0],r=Math.min(S.beb/2,t/2);
+    if(r<S.beb/2)avisos.push(`El bebedero se ha ajustado al grosor de la pieza: Ø ${nf(2*r,1)} mm.`);
+    P.push({m:MF.cylinder(5.5,r,r,32,false).rotate([90,0,0]).translate([anc.x,anc.y+.4,t/2]),name:"Bebedero",color:"#94A3B8",beb:true});}
+  else if(S.beb>0&&S.modo!=="medidor"&&P.length){const r=S.beb/2,ro=ri+(S.modo==="alianza"?S.grosor:1.7);
+    const b=MF.cylinder(5.5,r,r*1.15,32,false).rotate([90,0,0]).translate([0,-ro+.4,0]);P.push({m:b.subtract(MF.cylinder(40,ri,ri,SEG,true)),name:"Bebedero",color:"#94A3B8",beb:true});}
+  // compensación de contracción: escala uniforme
+  const k=1+S.contr/100;if(k!==1&&S.modo!=="medidor"){P=P.map(o=>({...o,m:o.m.scale([k,k,k])}));if(extra)extra=extra.scale([k,k,k]);}
+  // apoyar sobre la cama
+  const {mn,mx}=caja3(P),mov=[-(mn[0]+mx[0])/2,-(mn[1]+mx[1])/2,-mn[2]];P=P.map(o=>({...o,m:o.m.translate(mov)}));if(extra)extra=extra.translate(mov);
+  const vol=P.filter(o=>!o.beb).reduce((s,o)=>s+o.m.volume(),0)/(k**3); // volumen en metal (ya contraído), sin bebedero
+  return {P,tit,det,avisos,vol,extra};}
+
+function pintarMalla(v){grupo.clear();const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(v,3));g.computeVertexNormals();
+  g.computeBoundingBox();const b=g.boundingBox;g.translate(-(b.min.x+b.max.x)/2,-(b.min.y+b.max.y)/2,-b.min.z);grupo.add(new T.Mesh(g,mat(COL.metal)));}
+
+let ocupado=false,otra=false;
+async function pintar(){if(ocupado){otra=true;return;}ocupado=true;
+  try{do{otra=false;await pintar0();}while(otra);}finally{ocupado=false;}}
+async function pintar0(){
+  st("Calculando…");await new Promise(r=>setTimeout(r,20));limpiar();
+  try{
+    const R=await calcular();piezas=R.P;volMetal=R.vol;
+    if(!R.crudo){grupo.clear();
+      for(const {m,color} of R.P){const k=m.getMesh(),geo=new T.BufferGeometry();
+        geo.setAttribute("position",new T.BufferAttribute(k.vertProperties.slice(0),k.numProp));geo.setIndex(new T.BufferAttribute(k.triVerts.slice(0),1));
+        grupo.add(new T.Mesh(BU.toCreasedNormals(geo,Math.PI/6),mat(color)));}
+      if(R.extra){const k=R.extra.getMesh(),geo=new T.BufferGeometry();geo.setAttribute("position",new T.BufferAttribute(k.vertProperties.slice(0),k.numProp));geo.setIndex(new T.BufferAttribute(k.triVerts.slice(0),1));
+        grupo.add(new T.Mesh(BU.toCreasedNormals(geo,.2),matPiedra));}}
+    $("#tnom").textContent=R.tit;$("#tdet").textContent=R.det;
+    let h="";
+    if(S.modo==="medidor")h=`Medidor para probar tallas: no se funde.<br>Volumen de resina: <b>${nf(R.vol/1000,2)} cm³</b>`;
+    else if(R.vol>0){const {mn,mx}=piezas.length?caja3(piezas):{mn:[0,0,0],mx:[0,0,0]};
+      h=(piezas.length?`${nf(mx[0]-mn[0],1)} × ${nf(mx[1]-mn[1],1)} × ${nf(mx[2]-mn[2],1)} mm<br>`:"")+`Volumen de metal: <b>${nf(R.vol,0)} mm³</b>`+
+      `<table>${METALES.map(([n,d])=>`<tr><td>${n}</td><td><b>${nf(R.vol/1000*d,2)} g</b></td></tr>`).join("")}</table>`;}
+    else h="Elige un archivo STL para calcular su peso.";
+    h+=R.avisos.map(a=>`<div class="an-aviso">${a}</div>`).join("");
+    $("#info").innerHTML=h;coste();
+    $("#secdesc").hidden=S.modo==="peso";st("");
+  }catch(e){console.error(e);st("No se pudo calcular: "+e.message,true);}}
+function coste(){const p=+S.precio,[n,d]=METALES[S.metal];
+  $("#coste").innerHTML=p>0&&volMetal>0&&S.modo!=="medidor"?`Metal: <b>${nf(volMetal/1000*d*p,2)} €</b> en ${n.toLowerCase()} (sin hechura ni merma)`:"";}
+
+// ================= interfaz =================
+const marcar=(cont,attr,val)=>$$(cont+" button").forEach(b=>b.setAttribute("aria-pressed",b.dataset[attr]===String(val)));
+const MINI_P={plano:"Cara exterior e interior planas, cantos suavizados.",mcana:"Exterior abombado e interior plano: la alianza clásica.",confort:"Interior y exterior abombados: entra y sale mejor del dedo.",pconfort:"Exterior plano e interior abombado."};
+const MINI_L={grabado:"Letras hundidas 0,6 mm en la cara.",relieve:"Letras salientes 0,5 mm sobre la cara.",lacre:"Grabadas y en espejo: el sello deja la impresión legible sobre lacre o cera."};
+function verSecs(){const m=S.modo;$("#secalianza").hidden=m!=="alianza";$("#secsol").hidden=m!=="solitario";
+  $("#engmini").textContent=S.engaste==="bisel"?"Un aro de metal rodea la piedra: protege el filetín y es muy cómodo.":S.engaste==="6"?"Seis garras: más seguras y la piedra se ve más redonda.":"Cuatro garras: deja pasar más luz y es el engaste clásico.";
+  $("#ctmini").textContent=`Diamante redondo de ${nf(S.piedra,1)} mm ≈ ${nf(ctAprox(S.piedra),2)} ct. Orientativo: depende de la talla; mide tu piedra con un calibre.`;$("#secsello").hidden=m!=="sello";$("#seccol").hidden=m!=="colgante";$("#placaopc").hidden=S.estilo!=="placa";
+  $("#estmini").textContent=S.estilo==="nombre"?"Las letras se unen con una barra fina bajo la línea base y llevan una argolla a cada lado para la cadena.":"El nombre va sobre una chapa con una argolla arriba.";$("#secmedidor").hidden=m!=="medidor";$("#secpeso").hidden=m!=="peso";
+  $("#sectalla").hidden=m==="medidor"||m==="peso"||m==="colgante";$("#secbeb").hidden=m==="medidor"||m==="peso";
+  $("#altmini").textContent=S.altura==="alta"?"Más luz bajo la piedra y una alianza recta cabe debajo; con dos galerías para dar rigidez.":"Piedra cerca del dedo: más protegida y se engancha menos.";$("#seccontr").hidden=m==="medidor"||m==="peso";
+  $("#perfilmini").textContent=MINI_P[S.perfil];$("#letramini").textContent=MINI_L[S.letra];}
+function infoTalla(){const c=S.talla+40,d=c/Math.PI,us=Math.round((d-11.63)/.8128*4)/4;
+  $("#tallainfo").innerHTML=`ISO <b>${nf(c,1)}</b> · Ø interior <b>${nf(d,2)} mm</b><br><span class="an-mini">Equivale aprox. a la talla ${nf(us,us%1?2:0)} de EE. UU.</span>`;}
+const seg=(sel,attr,fn,enc)=>$(sel).onclick=async e=>{const b=e.target.closest("button");if(!b)return;fn(b.dataset[attr]);marcar(sel,attr,b.dataset[attr]);verSecs();await pintar();if(enc)encuadrar();};
+seg("#modo","m",v=>{S.modo=v;},true);seg("#engaste","e",v=>{S.engaste=v;});seg("#extipo","x",v=>{S.extipo=v;});seg("#estilo","s",v=>{S.estilo=v;},true);seg("#chapa","c",v=>{S.chapa=v;},true);seg("#letrap","l",v=>{S.letrap=v;});seg("#altura","a",v=>{S.altura=v;},true);seg("#beb","b",v=>{S.beb=+v;});seg("#piedras","d",v=>{S.piedra=+v;$("#piedra").value=v;},true);seg("#perfil","p",v=>{S.perfil=v;});seg("#forma","f",v=>{S.forma=v;});seg("#letra","l",v=>{S.letra=v;});seg("#contr","c",v=>{S.contr=+v;});
+const num=(id,k,mn,mx,enc)=>$("#"+id).onchange=async()=>{const v=+$("#"+id).value;if(v>=mn&&v<=mx){S[k]=v;infoTalla();await pintar();if(enc)encuadrar();}else $("#"+id).value=S[k];};
+num("talla","talla",1,40,true);num("altl","altl",3,20,true);num("gcol","gcol",.6,3);num("piedra","piedra",2,12,true);num("cana","cana",1.6,4);num("ancho","ancho",1.5,12);num("grosor","grosor",.6,4);num("cara","cara",7,20);num("desde","desde",1,35,true);num("hasta","hasta",1,35,true);
+$("#grabado").onchange=async()=>{S.grabado=$("#grabado").value;await pintar();};
+$("#exterior").onchange=async()=>{S.exterior=$("#exterior").value;await pintar();};
+$("#nombre").onchange=async()=>{S.nombre=$("#nombre").value;await pintar();encuadrar();};
+$("#vaciar").onchange=async()=>{S.vaciar=$("#vaciar").checked;await pintar();};
+$("#iniciales").onchange=async()=>{S.ini=$("#iniciales").value;await pintar();};
+$("#metal").innerHTML=METALES.map(([n],i)=>`<option value="${i}">${n}</option>`).join("");
+$("#metal").onchange=()=>{S.metal=+$("#metal").value;coste();};$("#precio").oninput=()=>{S.precio=$("#precio").value;coste();};
+$("#fstl").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const v=leerSTL(await f.arrayBuffer());propio={nombre:f.name,vol:volSTL(v)};pintarMalla(v);await pintar();encuadrar();}catch(x){st(x.message,true);}};
+const slug=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const nombre=ext=>(S.modo==="alianza"?`alianza_${S.perfil}_talla-${S.talla}_${S.ancho}x${S.grosor}mm`:S.modo==="solitario"?`solitario_${S.engaste==='bisel'?'bisel':S.engaste+'-garras'}_piedra-${S.piedra}mm_talla-${S.talla}`:S.modo==="sello"?`sello_${S.forma}_talla-${S.talla}_${slug(S.ini||"liso")}`:S.modo==="colgante"?`colgante_${S.estilo==="nombre"?"nombre":"chapa-"+S.chapa}_${slug(S.nombre||"nombre")}_${S.altl}mm`:`medidor-tallas_${S.desde}-${S.hasta}`)+(S.contr&&S.modo!=="medidor"?`_contraccion-${S.contr}`:"")+(S.beb&&S.modo!=="medidor"?`_bebedero`:"")+"."+ext;
+function bajar(datos,n,tipo){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([datos],{type:tipo}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+const crudo=m=>{const g=m.getMesh();return{v:g.vertProperties,t:g.triVerts};};
+$("#bstl").onclick=()=>{const u=unir(piezas.map(p=>p.m));bajar(stl([crudo(u)],"EXPERTOS3D joyeria 3D"),nombre("stl"),"model/stl");st("STL descargado.");};
+$("#b3mf").onclick=async()=>{bajar(await mf3(piezas.map(p=>({...crudo(p.m),name:p.name,color:p.color})),"EXPERTOS3D joyería 3D"),nombre("3mf"),"model/3mf");st("3MF descargado: "+piezas.length+(piezas.length>1?" piezas.":" pieza."));};
+
+infoTalla();verSecs();await pintar();encuadrar();
+</script>
+</body>
+</html>
