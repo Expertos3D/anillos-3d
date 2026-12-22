@@ -2,9 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Generador de anillos 3D para joyería · EXPERTOS3D</title>
+<meta name="robots" content="noindex">
 <style>
 :root{--azul:#2563EB;--tinta:#0F172A;--gris:#64748B;--linea:#E2E8F0;--fondo:#F8FAFC}
 *{box-sizing:border-box}
@@ -40,6 +40,9 @@ body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-seri
 .an-st{font-size:13px;color:var(--gris);min-height:1.4em;margin-top:8px}
 .an-st.err{color:#B91C1C}
 .an-vista{position:relative;background:linear-gradient(#F1F5F9,#fff)}
+/* ПК: настройки в две колонки; в странице вид = высота экрана и едет за прокруткой */
+@media(min-width:821px){body.en-pagina .an{min-height:0}body.en-pagina .an-vista{height:var(--vvh,100vh);align-self:start;will-change:transform}}
+@media(min-width:1060px){.an{grid-template-columns:minmax(560px,46%) 1fr}.an-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 22px}}
 .an-vista canvas{display:block;width:100%;height:100%}
 .an-titulo{position:absolute;left:18px;top:14px;pointer-events:none}
 .an-titulo b{display:block;font-size:20px}
@@ -60,6 +63,7 @@ body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-seri
   <h1>Generador de anillos 3D</h1>
   <p class="an-sub">Alianzas, solitarios, sellos con iniciales, colgantes con nombre y medidores de talla listos para imprimir en resina calcinable, con el peso estimado en oro, plata y platino.</p>
 
+  <div class="an-cols"><div class="an-col">
   <div class="an-sec"><h2>Pieza</h2>
    <div class="an-seg" id="modo"><button data-m="alianza" aria-pressed="true">Alianza</button><button data-m="solitario">Solitario</button><button data-m="sello">Sello</button><button data-m="colgante">Colgante con nombre</button><button data-m="medidor">Medidor de tallas</button><button data-m="peso">Peso de tu STL</button></div>
   </div>
@@ -128,6 +132,7 @@ body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-seri
    <p class="an-mini">El archivo se lee en tu navegador y no se envía a ningún servidor.</p>
   </div>
 
+  </div><div class="an-col">
   <div class="an-sec" id="secbeb"><h2>Bebedero</h2>
    <div class="an-seg" id="beb"><button data-b="0" aria-pressed="true">Sin bebedero</button><button data-b="1.5">Ø 1,5 mm</button><button data-b="2">Ø 2 mm</button></div>
    <p class="an-mini">Añade un bebedero de 5 mm en la parte baja de la caña, lejos de las zonas vistas, para montar la pieza en el árbol de colada. No cuenta en el peso.</p>
@@ -150,6 +155,7 @@ body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-seri
    <div class="an-st" id="st"></div>
   </div>
 
+  </div></div>
   <details class="an-guia" id="guia"><summary>Guía rápida para el joyero</summary>
    <h3>Antes de empezar</h3>
    <ul>
@@ -409,13 +415,16 @@ const l2=new T.DirectionalLight(0xffffff,.9);l2.position.set(-300,200,150);escen
 const grupo=new T.Group();escena.add(grupo);
 const mats=new Map(),mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:new T.Color(c),roughness:.32,metalness:.35}));return mats.get(c);};
 const matPiedra=new T.MeshPhysicalMaterial({color:0xE8F1FF,roughness:.05,metalness:0,transmission:.6,transparent:true,opacity:.75,ior:2.4,thickness:2});
-function tam(){const r=vista.getBoundingClientRect();ren.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();}
+let aspEnc=0;
+function tam(){const r=vista.getBoundingClientRect();if(!r.width||!r.height)return;ren.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();
+  if(aspEnc&&Math.abs(cam.aspect/aspEnc-1)>.08&&grupo.children.length)encuadrar();}
 new ResizeObserver(tam).observe(vista);tam();(function bucle(){orb.update();ren.render(escena,cam);requestAnimationFrame(bucle);})();
 function encuadrar(){const b=new T.Box3().setFromObject(grupo),s=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3()),r=Math.max(s.x,s.y,s.z,20);
   orb.target.copy(c);
   if(["alianza","solitario","sello"].includes(S.modo)){cam.up.set(0,1,0);cam.position.set(c.x+r*1.1,c.y+r*1.1,c.z+r*1.7);} // la cabeza hacia arriba, como en el dedo
   else{cam.up.set(0,0,1);cam.position.set(c.x+r*.55,c.y-r*1.35,c.z+r*1.05);}
-  cam.lookAt(orb.target);orb.update();}
+  const k=Math.max(1,1.2/Math.max(cam.aspect,.3));if(k>1)cam.position.sub(c).multiplyScalar(k).add(c); // visor estrecho: alejar la cámara
+  aspEnc=cam.aspect;cam.lookAt(orb.target);orb.update();}
 const caja3=P=>{let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(const {m} of P){const b=m.boundingBox();for(let i=0;i<3;i++){mn[i]=Math.min(mn[i],b.min[i]);mx[i]=Math.max(mx[i],b.max[i]);}}return {mn,mx};};
 
 // ================= cálculo =================
